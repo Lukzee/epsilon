@@ -50,7 +50,20 @@ cd ~/zse
 npm install --omit=dev
 ```
 
-The included `dist/` build means a production install is sufficient to start the packaged application. If you want to rebuild after changing source files, use the development install instead:
+The updated package removes the incompatible `@builder.io/vite-plugin-jsx-loc` development plugin. That plugin required Vite 4/5 while the project uses Vite 7, which caused the `ERESOLVE` error under Node 24/npm.
+
+The included `dist/` build means a production install is sufficient to start the packaged application. The corrected `package.json` keeps only Express in `dependencies`; all frontend/build tooling is in `devDependencies`, so cPanel does not need to install Vite, React, or the development toolchain.
+
+If you are updating an older upload that still contains the previous package metadata, replace the package files with the new package or run:
+
+```bash
+rm -rf node_modules package-lock.json
+npm install --omit=dev
+```
+
+Do **not** use `--force` or `--legacy-peer-deps` as the normal fix; the dependency conflict has been removed at source. If cPanel has cached an old upload, confirm that `package.json` no longer contains `@builder.io/vite-plugin-jsx-loc` before installing.
+
+If you want to rebuild after changing source files, use the development install instead:
 
 ```bash
 npm install --include=dev
@@ -121,9 +134,9 @@ This MVP is designed for demonstrations and controlled learning pilots. Before p
 
 ## Troubleshooting
 
+- **`ERESOLVE` mentions `@builder.io/vite-plugin-jsx-loc`:** you are using an older package. Upload the corrected ZIP, or remove `node_modules` and `package-lock.json`, confirm that package name is absent from `package.json`, then rerun `npm install --omit=dev`.
 - **Application will not start:** verify that `dist/index.js` exists and that `npm install --omit=dev` completed successfully.
 - **Blank page:** confirm that `dist/public/index.html` exists and that the application root is correct.
 - **Logo missing:** confirm `dist/public/zero-1.png` exists after the build; Vite copies `client/public` assets into `dist/public`.
 - **Port error:** remove any manually assigned `PORT` and let cPanel provide it.
 - **Old version still showing:** restart the Node.js application and clear browser/CDN cache.
-
